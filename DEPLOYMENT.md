@@ -1,6 +1,6 @@
 # Guía de Despliegue - Hub Omnicanal
 
-## Configuración del Agente de Reclamos
+## Configuración de los Agentes (Complaints + NPS)
 
 ### Variables de Entorno
 
@@ -35,13 +35,16 @@ La aplicación estará disponible en: `http://localhost:3000`
 ### Endpoints Disponibles
 
 - `GET /agents/complaints?clientId={dni}` - Análisis de reclamos específico
-- `GET /agents/analyze?clientId={dni}` - Análisis completo del cliente
+- `GET /agents/nps?clientId={dni}` - Análisis de NPS específico
+- `GET /agents/combined?clientId={dni}` - Análisis combinado (complaints + NPS)
+- `GET /agents/analyze?clientId={dni}` - Análisis completo orquestado
 
 ### Pruebas
 
 ```bash
-# 1. Probar el agente con datos mock (sin levantar servidor)
-node test-agent.js
+# 1. Probar agentes con datos mock (sin levantar servidor)
+node test-agent.js        # Agente de complaints
+node test-nps-agent.js    # Agente de NPS
 
 # 2. Levantar la aplicación
 npm run start:dev
@@ -50,12 +53,18 @@ npm run start:dev
 # Análisis de reclamos
 curl "http://localhost:3000/agents/complaints?clientId=23399939"
 
-# Análisis completo
+# Análisis de NPS
+curl "http://localhost:3000/agents/nps?clientId=23399939"
+
+# Análisis combinado (complaints + NPS)
+curl "http://localhost:3000/agents/combined?clientId=23399939"
+
+# Análisis completo orquestado
 curl "http://localhost:3000/agents/analyze?clientId=23399939"
 
 # Otros clientes de prueba
-curl "http://localhost:3000/agents/complaints?clientId=37140515"
-curl "http://localhost:3000/agents/complaints?clientId=34469587"
+curl "http://localhost:3000/agents/combined?clientId=37140515"
+curl "http://localhost:3000/agents/combined?clientId=34469587"
 ```
 
 ### Clientes de Prueba Disponibles
@@ -66,7 +75,10 @@ curl "http://localhost:3000/agents/complaints?clientId=34469587"
 
 ### Estructura de Datos Mock
 
-Los datos de prueba están en `mocks/complaints/clients-complaints.json` con la estructura:
+**Complaints:** `mocks/complaints/clients-complaints.json`
+**NPS:** `mocks/nps/nps-results.json`
+
+**Estructura de reclamos:**
 
 ```json
 {
@@ -123,7 +135,23 @@ AWS_REGION=us-east-1
 S3_BUCKET_NAME=tu-bucket-name
 ```
 
-### Análisis del Agente
+**Estructura de NPS:**
+```json
+{
+  "dni": 23399939,
+  "email": "cliente@email.com",
+  "telefono": "1131655368",
+  "fecha_encuesta": "2025-03-31",
+  "puntuacion_nps": 6,
+  "categoria_nps": "Detractor",
+  "servicio_evaluado": "Televisión",
+  "canal_encuesta": "App",
+  "comentario_adicional": "Excelente",
+  "recomendaria_empresa": "Sí"
+}
+```
+
+### Análisis de los Agentes
 
 **Modo Mock (`USE_MOCK_DATA=true`):**
 - Análisis local simplificado
@@ -139,3 +167,7 @@ S3_BUCKET_NAME=tu-bucket-name
 - **Sentimiento**: positive/neutral/negative
 - **Permeabilidad**: 0-100 (probabilidad de aceptar comunicaciones)
 - **Insights**: Métricas clave del cliente
+
+**Agente de Complaints:** Analiza historial de reclamos, satisfacción de resolución, prioridades
+**Agente de NPS:** Analiza encuestas de satisfacción, categorías NPS (Promotor/Pasivo/Detractor)
+**Análisis Combinado:** Promedia permeabilidad y determina sentimiento general
