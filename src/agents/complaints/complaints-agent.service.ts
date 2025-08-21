@@ -161,7 +161,8 @@ Responde en formato JSON con: sentiment, permeability, insights`;
       const response = await this.bedrockClient.send(command);
       const responseBody = JSON.parse(new TextDecoder().decode(response.body));
       const analysisText = this.extractTextFromResponse(modelId, responseBody);
-      const analysis = JSON.parse(analysisText);
+      const cleanedText = this.cleanJsonResponse(analysisText);
+      const analysis = JSON.parse(cleanedText);
       
       return JSON.stringify({
         clientId,
@@ -222,6 +223,21 @@ Responde en formato JSON con: sentiment, permeability, insights`;
     }
     // Default para Claude
     return responseBody.content[0].text;
+  }
+
+  private cleanJsonResponse(text: string): string {
+    // Remover markdown code blocks
+    let cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '');
+    
+    // Buscar el primer { y el último }
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    
+    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+      cleaned = cleaned.substring(firstBrace, lastBrace + 1);
+    }
+    
+    return cleaned.trim();
   }
 
   private generateResponse(analysis: string): AgentResponse {
