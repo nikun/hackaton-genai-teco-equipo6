@@ -1,0 +1,21 @@
+{
+  "name": "hub-omnicanal-infrastructure",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "deploy": "cdk deploy --require-approval never",
+    "deploy:profile": "cdk deploy --require-approval never --profile",
+    "destroy": "cdk destroy",
+    "destroy:profile": "cdk destroy --profile",
+    "synth": "cdk synth"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.10",
+    "typescript": "^5.2.2",
+    "aws-cdk": "^2.100.0"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.100.0",
+    "constructs": "^10.3.0"
+  }
+}
