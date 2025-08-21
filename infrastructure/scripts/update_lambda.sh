@@ -4,8 +4,8 @@
 set -e
 
 FUNCTION_NAME="spam-filter-agent"
-AGENT_FILE="../agents/spam_filter_agent.py"
-REQUIREMENTS_FILE="../requirements.txt"
+AGENT_FILE="../../agents/anti_spam/spam_filter_agent.py"
+REQUIREMENTS_FILE="../../requirements.txt"
 
 echo "📦 Empaquetando código del agente..."
 

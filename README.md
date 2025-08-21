@@ -20,26 +20,36 @@ Este proyecto desarrolla un **hub omnicanal** en AWS que centraliza el contexto 
 
 ```
 hackaton-genai-teco-equipo6/
-├── agents/                     # Agentes CrewAI especializados
-│   └── spam_filter_agent.py   # ✅ Agente Anti-Spam (COMPLETADO)
-├── data/                       # Esquemas y datos de ejemplo
-│   ├── customer_context_schema.csv  # Datos de contexto con DNI
-│   └── README.md              # Documentación del esquema
-├── iac/                        # Infraestructura como Código
-│   ├── deploy.sh              # Script de despliegue AWS
-│   ├── README.md              # Documentación de IaC
-│   ├── spam_filter_infrastructure.yaml  # CloudFormation
-│   └── update_lambda.sh       # Actualización de código Lambda
+├── hub/                        # HUB OMNICANAL (Capa Central)
+│   ├── ingestion/             # Conectores de canales
+│   ├── context_processor/     # Motor de procesamiento contextual
+│   └── storage/               # Almacenamiento y esquemas
+│       ├── customer_context_schema.csv
+│       └── README.md
+├── agents/                     # AGENTES CREWAI (Especializados)
+│   ├── anti_spam/             # ✅ Agente Anti-Spam
+│   │   └── spam_filter_agent.py
+│   ├── sentiment/             # Agente Análisis Sentimiento
+│   ├── opportunities/         # Agente Oportunidades
+│   └── coordinator/           # Agente Coordinador
+├── infrastructure/             # INFRAESTRUCTURA AWS
+│   ├── cloudformation/        # Templates CloudFormation
+│   │   └── spam_filter_infrastructure.yaml
+│   └── scripts/               # Scripts de despliegue
+│       ├── deploy.sh
+│       └── update_lambda.sh
+├── docs/                       # DOCUMENTACIÓN
+│   └── README.md              # Documentación de IaC
 ├── README.md                   # Documentación principal
 ├── requirements.txt            # Dependencias Python
 └── TASKS.md                   # Plan de implementación
 ```
 
 ### Estado Actual
+- ✅ **Hub - Storage**: Esquema CSV con DNI argentino
 - ✅ **Agente Anti-Spam**: Implementado con CrewAI + AWS Lambda
 - ✅ **Infraestructura AWS**: CloudFormation + S3 + API Gateway
-- ✅ **Esquema de Datos**: CSV con DNI argentino como clave
-- 🔄 **Próximos Agentes**: Sentimiento, Oportunidades, Coordinador
+- 🔄 **Pendientes**: Context Processor, Ingestion, otros Agentes
 
 ## 🏗️ Arquitectura del Sistema
 
@@ -136,12 +146,17 @@ hackaton-genai-teco-equipo6/
 - **Comunicación Inter-Agentes**: AWS SQS + SNS
 - **Coordinación**: AWS EventBridge
 
-### Agentes Especializados (CrewAI)
-- **Agente Anti-Spam**: ✅ Python + AWS Lambda + S3 (IMPLEMENTADO)
-- **Agente Ingesta**: Python + AWS Lambda para procesamiento
-- **Agente Sentimiento**: AWS Bedrock (Claude/Titan)
-- **Agente Oportunidades**: Python + AWS SageMaker
-- **Agente Coordinador**: AWS Lambda + Step Functions
+### Hub Omnicanal (Capa Central)
+- **Data Ingestion**: Conectores WhatsApp, Email, IVR
+- **Context Processing**: Motor de unificación y enriquecimiento
+- **Data Storage**: ✅ S3 + CSV con esquema DNI (IMPLEMENTADO)
+- **API Gateway**: ✅ Endpoints REST (IMPLEMENTADO)
+
+### Agentes CrewAI (Especializados)
+- **Anti-Spam**: ✅ Python + AWS Lambda (IMPLEMENTADO)
+- **Sentiment**: AWS Bedrock (Claude/Titan)
+- **Opportunities**: Python + AWS SageMaker
+- **Coordinator**: AWS Lambda + Step Functions
 
 ### Infraestructura AWS
 - **Base de Datos**: Amazon RDS (PostgreSQL) + ElastiCache (Redis)

@@ -4,7 +4,7 @@
 set -e
 
 STACK_NAME="spam-filter-agent-stack"
-TEMPLATE_FILE="spam_filter_infrastructure.yaml"
+TEMPLATE_FILE="../cloudformation/spam_filter_infrastructure.yaml"
 REGION="us-east-1"
 
 echo "🚀 Desplegando infraestructura del Agente Anti-Spam..."
@@ -44,7 +44,7 @@ BUCKET_NAME=$(aws cloudformation describe-stacks \
     --output text)
 
 echo "📁 Subiendo archivo CSV al bucket: $BUCKET_NAME"
-aws s3 cp ../data/customer_context_schema.csv s3://$BUCKET_NAME/customer_interactions.csv
+aws s3 cp ../../hub/storage/customer_context_schema.csv s3://$BUCKET_NAME/customer_interactions.csv
 
 echo "✅ Despliegue completado!"
 echo "📝 Próximos pasos:"
