@@ -1,185 +1,123 @@
-# Hub Omnicanal - Centralizador de Contexto del Cliente
+# Hub Omnicanal - Sistema de Contexto Unificado del Cliente
 
-## 📋 Descripción del Proyecto
+## Descripción
 
-### 🚨 Problema a Resolver
-- **Inundación de notificaciones**: Los usuarios de telecomunicaciones reciben comunicaciones no relacionadas con su contexto actual
-- **Pérdida de oportunidades**: Falta de información contextual impide identificar momentos óptimos para cross-selling y up-selling de servicios telco
+Sistema de concentración omnicanal que centraliza el contexto del cliente distribuido en múltiples canales de comunicación. Utiliza análisis de sentimiento y perfilado inteligente para optimizar las comunicaciones y reducir la saturación de notificaciones irrelevantes.
 
-### 💡 Solución
-Este proyecto desarrolla un **hub omnicanal** en AWS que centraliza el contexto del cliente desde múltiples canales (WhatsApp, email, IVR) para crear una vista unificada. El sistema utiliza CrewAI para coordinar agentes especializados que analizan el sentimiento y contexto del cliente, optimizando el timing y relevancia de las comunicaciones comerciales de servicios de telecomunicaciones.
+## Problema a Resolver
 
-## 🎯 Objetivos
+- **Inundación de notificaciones** no relacionadas al contexto actual del cliente
+- **Pérdida de oportunidades** de cross-selling y up-selling por falta de contexto unificado
+- **Fragmentación del contexto** del cliente entre diferentes canales (WhatsApp, email, IVR, SMS)
 
-- **Reducir Spam**: Eliminar notificaciones irrelevantes basándose en contexto actual
-- **Maximizar Oportunidades**: Identificar momentos óptimos para ofertas comerciales
-- **Personalización Inteligente**: Adaptar comunicaciones según sentimiento y comportamiento
-- **ROI de Marketing**: Mejorar conversión mediante targeting contextual
+## Arquitectura
 
-## 🏗️ Arquitectura del Sistema
+### Componentes Principales
 
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   WhatsApp      │    │     Email       │    │      IVR        │
-│   Messages      │    │   Messages      │    │   Interactions  │
-└─────────┬───────┘    └─────────┬───────┘    └─────────┬───────┘
-          │                      │                      │
-          └──────────────────────┼──────────────────────┘
-                                 │
-                    ┌─────────────▼─────────────┐
-                    │     HUB OMNICANAL        │
-                    │  ┌─────────────────────┐  │
-                    │  │  Data Ingestion     │  │
-                    │  └─────────────────────┘  │
-                    │  ┌─────────────────────┐  │
-                    │  │ Context Processing  │  │
-                    │  └─────────────────────┘  │
-                    │  ┌─────────────────────┐  │
-                    │  │ Sentiment Analysis  │  │
-                    │  └─────────────────────┘  │
-                    │  ┌─────────────────────┐  │
-                    │  │   Data Storage      │  │
-                    │  └─────────────────────┘  │
-                    └─────────────┬─────────────┘
-                                  │
-                    ┌─────────────▼─────────────┐
-                    │      API Gateway         │
-                    └─────────────┬─────────────┘
-                                  │
-          ┌───────────────────────┼───────────────────────┐
-          │                       │                       │
-┌─────────▼───────┐    ┌─────────▼───────┐    ┌─────────▼───────┐
-│ Notification    │    │   CRM System    │    │  Analytics      │
-│   Service       │    │                 │    │   Platform      │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
+┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│   Amazon S3     │    │    Agentes       │    │   Orquestador   │
+│ (Fuentes Datos) │───▶│  Especializados  │───▶│    Principal    │
+└─────────────────┘    └──────────────────┘    └─────────────────┘
+                                                        │
+                                                        ▼
+                                               ┌─────────────────┐
+                                               │   Consumidores  │
+                                               │   (Canales)     │
+                                               └─────────────────┘
 ```
 
-## 🔧 Componentes Principales
+### Fuentes de Información
 
-### 1. **Ingesta de Datos**
-- Conectores para WhatsApp Business API
-- Integración con servicios de email (IMAP/POP3)
-- Captura de interacciones IVR
-- Normalización de datos de entrada
+- **Conversaciones previas**: Email, IVR, WhatsApp, SMS
+- **Reclamos técnicos**: Historial de incidencias y resoluciones
+- **Compras realizadas**: Transacciones y comportamiento de compra
+- **Encuestas NPS**: Feedback y satisfacción del cliente
 
-### 2. **Procesamiento de Contexto**
-- Unificación de identidades de cliente
-- Construcción de timeline de interacciones
-- Enriquecimiento de datos del cliente
-- Detección de patrones de comportamiento
+### Agentes Especializados
 
-### 3. **Análisis de Sentimiento**
-- Procesamiento de lenguaje natural (NLP)
-- Clasificación de emociones
-- Scoring de satisfacción del cliente
-- Detección de escalaciones
+Cada agente analiza una fuente específica y genera un perfil del cliente:
 
-### 4. **Almacenamiento**
-- Base de datos de contexto unificado
-- Histórico de interacciones
-- Métricas de sentimiento
-- Metadatos de cliente
+- **Agente de Conversaciones**: Analiza sentimiento y patrones comunicacionales
+- **Agente de Reclamos**: Evalúa nivel de satisfacción y problemas recurrentes
+- **Agente de Compras**: Identifica preferencias y oportunidades comerciales
+- **Agente NPS**: Procesa feedback y predisposición del cliente
 
-### 5. **API de Consumo**
-- RESTful API para acceso a datos
-- Webhooks para notificaciones en tiempo real
-- SDK para integración simplificada
-- Documentación interactiva
+### Orquestador Principal
 
-## 📊 Casos de Uso
+Agente coordinador que:
+- Consulta todos los agentes especializados
+- Cada agente accede directamente a S3 para obtener datos del cliente
+- Determina la permeabilidad del cliente a comunicaciones
+- Proporciona recomendaciones contextuales a los consumidores
 
-### Prevención de Spam
-- **Filtro contextual**: No enviar promociones si el cliente reportó problemas técnicos
-- **Timing inteligente**: Evitar notificaciones durante interacciones de soporte
-- **Frecuencia adaptativa**: Reducir comunicaciones si el sentimiento es negativo
+## Tecnologías
 
-### Maximización de Ventas
-- **Cross-selling contextual**: Ofrecer productos complementarios tras compras exitosas
-- **Up-selling oportuno**: Detectar satisfacción alta para proponer upgrades
-- **Recuperación de carritos**: Identificar abandono y momento óptimo para reactivar
+### Stack Principal
+- **Cloud Provider**: AWS
+- **Framework**: NestJS + TypeScript
+- **Arquitectura**: Multiagente con AWS Bedrock
 
-### Personalización Avanzada
-- **Canales preferidos**: Usar el canal donde el cliente está más activo
-- **Horarios óptimos**: Comunicar cuando el cliente suele responder positivamente
-- **Tono adaptativo**: Ajustar mensaje según el estado emocional detectado
+### Servicios AWS
+- **Amazon Bedrock**: Agentes de IA y orquestación multiagente
+- **Amazon S3**: Almacenamiento de fuentes de datos (acceso directo por agentes)
+- **AWS Lambda**: Funciones serverless para procesamiento
+- **Amazon API Gateway**: Exposición de APIs REST
+- **Amazon CloudWatch**: Monitoreo y logging
 
-## 🚀 Tecnologías Propuestas
+## Flujo de Operación
 
-### Sistema Multiagente
-- **Framework de Agentes**: CrewAI (tecnología preferida)
-- **Orquestador**: AWS Step Functions
-- **Comunicación Inter-Agentes**: AWS SQS + SNS
-- **Coordinación**: AWS EventBridge
+### Tiempo Real
+1. Llega una consulta al orquestador principal
+2. Cada agente especializado consulta directamente S3 para obtener datos del cliente
+3. Agentes procesan la información y generan perfiles de sentimiento propios de fuente de información
+4. Orquestador evalúa el sentimiento en base a las respuestas de los agentes
+5. Consumidores reciben resultado del análisis de sentimiento
 
-### Agentes Especializados (CrewAI)
-- **Agente Ingesta**: Python + AWS Lambda para procesamiento
-- **Agente Anti-Spam**: FastAPI + AWS SageMaker
-- **Agente Sentimiento**: AWS Bedrock (Claude/Titan)
-- **Agente Oportunidades**: Python + AWS SageMaker
-- **Agente Coordinador**: AWS Lambda + Step Functions
+## Consumidores
 
-### Infraestructura AWS
-- **Base de Datos**: Amazon RDS (PostgreSQL) + ElastiCache (Redis)
-- **Vector DB**: Amazon OpenSearch / AWS Kendra
-- **Message Queue**: AWS SQS + SNS
-- **API Gateway**: AWS API Gateway
-- **Monitoreo**: CloudWatch + X-Ray para observabilidad de agentes
-- **Contenedores**: AWS ECS / EKS
+- **WhatsApp Business**: Mensajes contextualizados
+- **IVR**: Personalización de flujos telefónicos  
+- **Push Notifications**: Notificaciones móviles relevantes
 
-## 📈 Métricas y KPIs
+## Beneficios Esperados
 
-### Reducción de Spam
-- **Tasa de Opt-out**: Reducción en cancelaciones de suscripción
-- **Quejas por Spam**: Disminución de reportes de comunicaciones irrelevantes
-- **Engagement Rate**: Aumento en apertura y clicks de notificaciones
+- **Reducción de spam**: Notificaciones contextuales y oportunas
+- **Incremento en conversión**: Cross-selling y up-selling inteligente
+- **Mejora en experiencia**: Comunicaciones personalizadas
+- **Optimización de recursos**: Menor saturación de canales
 
-### Incremento de Ventas
-- **Cross-sell Success**: % de ofertas complementarias aceptadas
-- **Up-sell Conversion**: Tasa de conversión en upgrades
-- **Revenue per Customer**: Incremento en ingresos por cliente
-- **Time to Purchase**: Reducción en ciclo de venta
+## Arquitectura AWS Multiagente
 
-### Eficiencia Operacional
-- **Precisión Contextual**: Accuracy en detección de momento oportuno
-- **ROI de Campañas**: Retorno de inversión en marketing
-- **Customer Satisfaction**: Mejora en NPS y CSAT
+### Agentes Bedrock
+- **Agente Orquestador**: Coordinador principal usando Amazon Bedrock Agents
+- **Agente de Conversaciones**: Análisis de sentimiento con Bedrock Claude
+- **Agente de Reclamos**: Procesamiento de incidencias con Bedrock
+- **Agente de Compras**: Análisis de patrones comerciales
+- **Agente NPS**: Evaluación de satisfacción del cliente
 
-## 🔐 Consideraciones de Seguridad
+### Infraestructura
+- **Amazon Bedrock**: Runtime de agentes de IA con acceso directo a S3
+- **AWS Lambda**: Funciones de procesamiento específicas
+- **Amazon EventBridge**: Comunicación entre agentes
+- **AWS Step Functions**: Orquestación de workflows
+- **Amazon S3**: Data Lake de fuentes omnicanal (acceso directo)
+- **Amazon API Gateway**: APIs para consumidores
 
-- Encriptación de datos en tránsito y reposo
-- Autenticación y autorización robusta
-- Cumplimiento con GDPR/LGPD
-- Anonimización de datos sensibles
-- Auditoría completa de accesos
+### Flujo de Agentes
+```
+Consulta → Bedrock Orchestrator → [Agentes Especializados] → S3 Data → Respuesta
+```
 
-## 📋 Roadmap de Desarrollo
+## Roadmap
 
-### Fase 1: MVP (3 meses)
-- [ ] Ingesta básica de WhatsApp y Email
-- [ ] Análisis de sentimiento simple
-- [ ] API REST básica
+- [ ] Implementación de agentes base
+- [ ] Configuración de acceso S3 para agentes
+- [ ] Desarrollo del orquestador
+- [ ] APIs para consumidores
 - [ ] Dashboard de monitoreo
+- [ ] Métricas y analytics
 
-### Fase 2: Expansión (3 meses)
-- [ ] Integración con IVR
-- [ ] Análisis de sentimiento avanzado
-- [ ] Webhooks y notificaciones
-- [ ] SDK para desarrolladores
+## Licencia
 
-### Fase 3: Optimización (2 meses)
-- [ ] Machine Learning personalizado
-- [ ] Escalabilidad horizontal
-- [ ] Integraciones adicionales
-- [ ] Analytics avanzados
-
-## 🤝 Contribución
-
-Este proyecto busca crear una solución robusta y escalable para la gestión omnicanal del contexto del cliente. Las contribuciones son bienvenidas siguiendo las mejores prácticas de desarrollo y documentación.
-
-## 📞 Contacto
-
-Para más información sobre el proyecto o colaboraciones, contactar al equipo de desarrollo.
-
----
-
-*Este README será actualizado conforme el proyecto evolucione y se definan más detalles técnicos específicos.*
+MIT License - ver archivo [LICENSE](LICENSE) para más detalles.

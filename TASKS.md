@@ -1,73 +1,162 @@
-# Tasks - Hub Omnicanal Telco
+# Lista de Tareas - Hub Omnicanal
 
-## Objetivo: Reducir Spam y Maximizar Oportunidades en Servicios Telco
+## Fase 1: Preparación del Entorno
 
-### 1. Setup AWS + CrewAI
-- [ ] Configurar AWS CLI y permisos
-- [ ] Setup Amazon RDS (PostgreSQL) + ElastiCache
-- [ ] Instalar y configurar CrewAI
-- [ ] Estructura de datos para contexto cliente telco
+### Prerrequisitos
+- [ ] Instalar AWS CLI
+- [ ] Instalar Node.js 18+
+- [ ] Instalar AWS CDK CLI
+- [ ] Configurar credenciales AWS
+- [ ] Verificar permisos de Bedrock, S3, Lambda, API Gateway, IAM, CloudWatch
 
-### 2. Agentes CrewAI - Ingesta
-- [ ] Agente WhatsApp: AWS Lambda + Business API
-- [ ] Agente Email: AWS Lambda + SES/WorkMail
-- [ ] Parser con AWS Step Functions
-- [ ] Cola AWS SQS para procesamiento
+### Configuración Inicial
+- [ ] Clonar repositorio del proyecto
+- [ ] Instalar dependencias del proyecto (`npm install`)
+- [ ] Configurar variables de entorno (.env)
+- [ ] Verificar acceso a modelos Bedrock
 
-### 3. Agente Anti-Spam (CrewAI)
-- [ ] Detectar interacciones soporte técnico telco
-- [ ] Identificar problemas de conectividad/facturación
-- [ ] Filtros contextuales con AWS SageMaker
-- [ ] Sistema frecuencia adaptativa
+## Fase 2: Infraestructura Base
 
-### 4. Agente Sentimiento (CrewAI)
-- [ ] Integrar AWS Bedrock (Claude/Titan)
-- [ ] Clasificar emociones específicas telco
-- [ ] Detectar escalaciones de servicio
-- [ ] Scoring satisfacción cliente
+### Amazon S3
+- [ ] Crear bucket S3 para datos omnicanal
+- [ ] Configurar estructura de carpetas (conversations, complaints, purchases, nps)
+- [ ] Configurar permisos de acceso para agentes
 
-### 5. Agente Oportunidades (CrewAI)
-- [ ] Detectar upgrades de plan exitosos
-- [ ] Identificar momentos para servicios adicionales
-- [ ] Detectar churn potencial
-- [ ] Algoritmo timing óptimo con ML
+### Amazon Bedrock
+- [ ] Habilitar acceso a modelos Claude en consola
+- [ ] Crear agente orquestador principal
+- [ ] Crear agente de conversaciones
+- [ ] Crear agente de reclamos
+- [ ] Crear agente de compras
+- [ ] Crear agente NPS
+- [ ] Configurar permisos entre agentes y S3
 
-### 6. API Gateway AWS
-- [ ] Configurar AWS API Gateway
-- [ ] Endpoints clave:
-  - GET /customer/{id}/spam-filter
-  - GET /customer/{id}/telco-opportunities
-  - GET /customer/{id}/sentiment
-  - POST /notification/validate
-- [ ] AWS Cognito para autenticación
-- [ ] Documentación con AWS API Gateway
+## Fase 3: Backend y APIs
 
-### 7. Monitoreo AWS
-- [ ] CloudWatch para métricas agentes
-- [ ] X-Ray para trazabilidad CrewAI
-- [ ] Dashboard ROI servicios telco
-- [ ] Alertas CloudWatch
+### Funciones Lambda
+- [ ] Desarrollar función orquestadora
+- [ ] Desarrollar funciones de soporte para agentes
+- [ ] Compilar y empaquetar código
+- [ ] Desplegar funciones Lambda
+- [ ] Configurar variables de entorno en Lambda
 
-### 8. Expansión
-- [ ] Agente IVR con AWS Connect
-- [ ] SNS para webhooks
-- [ ] SDK con AWS SDK
-- [ ] Optimización SageMaker
+### API Gateway
+- [ ] Crear API REST
+- [ ] Configurar endpoint de permeabilidad
+- [ ] Configurar endpoint de actualización de contexto
+- [ ] Integrar con funciones Lambda
+- [ ] Configurar CORS para frontend
 
-## Entregables Telco
+## Fase 4: Datos de Prueba
 
-**Anti-Spam Telco (2 meses):**
-- Filtros para soporte técnico
-- Detección problemas conectividad
-- API validación notificaciones
+### Preparación de Datos
+- [ ] Crear estructura de datos de prueba
+- [ ] Generar datos de conversaciones de ejemplo
+- [ ] Generar datos de reclamos de ejemplo
+- [ ] Generar datos de compras de ejemplo
+- [ ] Generar datos NPS de ejemplo
+- [ ] Subir datos de prueba a S3
 
-**Oportunidades Telco (2 meses):**
-- Motor upgrades de plan
-- Timing servicios adicionales
-- APIs cross-sell telco
+## Fase 5: Frontend de Demo
 
-**Expansión AWS (1 mes):**
-- AWS Connect + SNS
-- Métricas CloudWatch
+### Aplicación React
+- [ ] Crear proyecto React con TypeScript
+- [ ] Desarrollar interfaz de consulta de permeabilidad
+- [ ] Implementar servicio de conexión al hub
+- [ ] Crear formularios de prueba para diferentes canales
+- [ ] Implementar visualización de resultados
+- [ ] Configurar variables de entorno del frontend
 
-**Total: 5 meses**
+## Fase 6: Integración y Pruebas
+
+### Pruebas de Conectividad
+- [ ] Probar endpoint de permeabilidad con curl
+- [ ] Verificar comunicación entre agentes
+- [ ] Validar acceso de agentes a S3
+- [ ] Probar respuestas del orquestador
+
+### Pruebas Funcionales
+- [ ] Probar análisis con diferentes tipos de clientes
+- [ ] Validar respuestas para diferentes canales
+- [ ] Probar casos de clientes con alta permeabilidad
+- [ ] Probar casos de clientes con baja permeabilidad
+- [ ] Verificar manejo de errores
+
+## Fase 7: Monitoreo y Observabilidad
+
+### CloudWatch
+- [ ] Configurar logs de Lambda
+- [ ] Crear dashboard de monitoreo
+- [ ] Configurar métricas personalizadas
+- [ ] Establecer alarmas para errores
+- [ ] Configurar alertas de latencia
+
+### Documentación
+- [ ] Documentar APIs finales
+- [ ] Crear guía de uso del frontend
+- [ ] Documentar casos de prueba
+- [ ] Crear manual de troubleshooting
+
+## Fase 8: Optimización y Ajustes
+
+### Performance
+- [ ] Optimizar tiempos de respuesta de agentes
+- [ ] Ajustar configuración de Lambda (memoria, timeout)
+- [ ] Optimizar consultas a S3
+- [ ] Implementar caché si es necesario
+
+### Seguridad
+- [ ] Revisar permisos IAM
+- [ ] Configurar autenticación en API Gateway
+- [ ] Validar encriptación de datos en S3
+- [ ] Implementar rate limiting
+
+## Fase 9: Preparación para Demo
+
+### Casos de Uso
+- [ ] Preparar escenarios de demo realistas
+- [ ] Crear datos de clientes diversos
+- [ ] Preparar presentación del flujo completo
+- [ ] Documentar casos de éxito y fallo
+
+### Frontend Final
+- [ ] Pulir interfaz de usuario
+- [ ] Agregar indicadores de carga
+- [ ] Implementar manejo de errores en UI
+- [ ] Optimizar experiencia de usuario
+
+## Fase 10: Validación Final
+
+### Testing Completo
+- [ ] Ejecutar suite completa de pruebas
+- [ ] Validar todos los endpoints
+- [ ] Probar integración completa frontend-backend
+- [ ] Verificar logs y métricas
+
+### Preparación de Entrega
+- [ ] Crear backup de configuraciones
+- [ ] Documentar procedimientos de rollback
+- [ ] Preparar guía de mantenimiento
+- [ ] Validar que toda la documentación esté actualizada
+
+## Checklist de Entrega
+
+### Entregables Técnicos
+- [ ] Código fuente completo en repositorio
+- [ ] Infraestructura AWS desplegada y funcional
+- [ ] APIs documentadas y probadas
+- [ ] Frontend de demo operativo
+- [ ] Datos de prueba cargados
+
+### Documentación
+- [ ] README.md actualizado
+- [ ] DEPLOYMENT.md completo
+- [ ] Documentación de APIs
+- [ ] Guía de troubleshooting
+- [ ] Manual de usuario del frontend
+
+### Validación
+- [ ] Demo funcional end-to-end
+- [ ] Casos de prueba ejecutados exitosamente
+- [ ] Monitoreo y alertas configurados
+- [ ] Procedimientos de rollback probados
