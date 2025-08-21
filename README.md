@@ -76,6 +76,7 @@ Agente coordinador que:
 
 ## Consumidores
 
+- **Portal de consultas (ver frontend)
 - **WhatsApp Business**: Mensajes contextualizados
 - **IVR**: Personalización de flujos telefónicos  
 - **Push Notifications**: Notificaciones móviles relevantes
@@ -100,7 +101,6 @@ Agente coordinador que:
 - **Amazon Bedrock**: Runtime de agentes de IA con acceso directo a S3
 - **AWS Lambda**: Funciones de procesamiento específicas
 - **Amazon EventBridge**: Comunicación entre agentes
-- **AWS Step Functions**: Orquestación de workflows
 - **Amazon S3**: Data Lake de fuentes omnicanal (acceso directo)
 - **Amazon API Gateway**: APIs para consumidores
 

@@ -1,0 +1,33 @@
+{
+	"clientId": "36320992",
+	"overallSentiment": "neutral",
+	"permeability": 53,
+	"recommendations": [
+		"⚠️ Comunicaciones moderadas recomendadas",
+		"🎯 Enfocar en contenido relevante y personalizado",
+		"📊 Monitorear respuesta antes de aumentar frecuencia"
+	],
+	"complaintsAnalysis": {
+		"sentiment": "positive",
+		"permeability": 60,
+		"confidence": 85,
+		"insights": [
+			"Cliente satisfecho con las resoluciones",
+			"5 reclamos pendientes de resolución",
+			"Total de reclamos: 7",
+			"Satisfacción promedio: 4.3/5"
+		]
+	},
+	"npsAnalysis": {
+		"sentiment": "neutral",
+		"permeability": 45,
+		"confidence": 85,
+		"insights": [
+			"Cliente con perfil mixto (1 promotores, 1 detractores, 1 pasivos)",
+			"Tendencia negativa en NPS reciente",
+			"Total encuestas NPS: 3",
+			"Puntuación NPS promedio: 6.7/10"
+		]
+	},
+	"timestamp": "2025-08-21T20:15:44.395Z"
+}
