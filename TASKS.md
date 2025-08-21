@@ -14,11 +14,13 @@
 - [ ] Parser con AWS Step Functions
 - [ ] Cola AWS SQS para procesamiento
 
-### 3. Agente Anti-Spam (CrewAI)
-- [ ] Detectar interacciones soporte técnico telco
-- [ ] Identificar problemas de conectividad/facturación
-- [ ] Filtros contextuales con AWS SageMaker
-- [ ] Sistema frecuencia adaptativa
+### 3. Agente Anti-Spam (CrewAI) - ✅ COMPLETADO
+- [x] Detectar interacciones soporte técnico telco
+- [x] Identificar problemas de conectividad/facturación
+- [x] Filtros contextuales con lógica de negocio
+- [x] Sistema frecuencia adaptativa
+- [x] Integración con S3 para contexto del cliente
+- [x] Búsqueda por DNI argentino
 
 ### 4. Agente Sentimiento (CrewAI)
 - [ ] Integrar AWS Bedrock (Claude/Titan)

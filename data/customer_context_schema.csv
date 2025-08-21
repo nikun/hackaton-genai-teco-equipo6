@@ -1,0 +1,6 @@
+dni,has_technical_issue,support_interaction_active,sentiment_score,notifications_last_24h,last_interaction_date,preferred_channel,last_interaction_type
+12345678,true,true,-0.8,5,2024-01-15 14:30:00,whatsapp,soporte_tecnico
+87654321,false,false,0.6,1,2024-01-14 09:15:00,email,consulta_comercial
+11223344,true,false,-0.3,3,2024-01-15 16:45:00,ivr,reclamo_facturacion
+55667788,false,false,0.9,0,2024-01-13 11:20:00,whatsapp,upgrade_plan
+99887766,false,true,0.2,2,2024-01-15 13:10:00,email,soporte_general

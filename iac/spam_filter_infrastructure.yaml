@@ -1,0 +1,135 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Infraestructura para Agente Anti-Spam CrewAI'
+
+Parameters:
+  S3BucketName:
+    Type: String
+    Default: 'telco-customer-context-bucket'
+    Description: 'Bucket S3 para datos de contexto del cliente'
+  
+  CSVFileName:
+    Type: String
+    Default: 'customer_interactions.csv'
+    Description: 'Archivo CSV con contexto del cliente'
+
+Resources:
+  # S3 Bucket para datos de contexto
+  CustomerContextBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref S3BucketName
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # IAM Role para Lambda
+  SpamFilterLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: 'SpamFilterAgentRole'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: 'S3AccessPolicy'
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                Resource: !Sub '${CustomerContextBucket}/*'
+
+  # Lambda Function
+  SpamFilterLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: 'spam-filter-agent'
+      Runtime: python3.9
+      Handler: spam_filter_agent.lambda_handler
+      Role: !GetAtt SpamFilterLambdaRole.Arn
+      Code:
+        ZipFile: |
+          # Placeholder - deploy actual code
+          def lambda_handler(event, context):
+              return {'statusCode': 200, 'body': 'Deploy actual code'}
+      Environment:
+        Variables:
+          S3_BUCKET: !Ref CustomerContextBucket
+          CSV_KEY: !Ref CSVFileName
+      Timeout: 30
+      MemorySize: 512
+
+  # API Gateway
+  SpamFilterAPI:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: 'spam-filter-api'
+      Description: 'API para Agente Anti-Spam'
+
+  # API Gateway Resource
+  SpamFilterResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref SpamFilterAPI
+      ParentId: !GetAtt SpamFilterAPI.RootResourceId
+      PathPart: 'validate'
+
+  # API Gateway Method
+  SpamFilterMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref SpamFilterAPI
+      ResourceId: !Ref SpamFilterResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${SpamFilterLambda.Arn}/invocations'
+
+  # Lambda Permission for API Gateway
+  LambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SpamFilterLambda
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub '${SpamFilterAPI}/*/POST/validate'
+
+  # API Gateway Deployment
+  APIDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: SpamFilterMethod
+    Properties:
+      RestApiId: !Ref SpamFilterAPI
+      StageName: 'prod'
+
+Outputs:
+  APIEndpoint:
+    Description: 'URL del API Gateway'
+    Value: !Sub 'https://${SpamFilterAPI}.execute-api.${AWS::Region}.amazonaws.com/prod/validate'
+    Export:
+      Name: 'SpamFilterAPIEndpoint'
+  
+  S3BucketName:
+    Description: 'Nombre del bucket S3'
+    Value: !Ref CustomerContextBucket
+    Export:
+      Name: 'CustomerContextBucket'
+  
+  LambdaFunctionName:
+    Description: 'Nombre de la función Lambda'
+    Value: !Ref SpamFilterLambda
+    Export:
+      Name: 'SpamFilterLambdaFunction'

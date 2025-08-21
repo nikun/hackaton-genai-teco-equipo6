@@ -16,6 +16,31 @@ Este proyecto desarrolla un **hub omnicanal** en AWS que centraliza el contexto 
 - **Personalización Inteligente**: Adaptar comunicaciones según sentimiento y comportamiento
 - **ROI de Marketing**: Mejorar conversión mediante targeting contextual
 
+## 📁 Estructura del Proyecto
+
+```
+hackaton-genai-teco-equipo6/
+├── agents/                     # Agentes CrewAI especializados
+│   └── spam_filter_agent.py   # ✅ Agente Anti-Spam (COMPLETADO)
+├── data/                       # Esquemas y datos de ejemplo
+│   ├── customer_context_schema.csv  # Datos de contexto con DNI
+│   └── README.md              # Documentación del esquema
+├── iac/                        # Infraestructura como Código
+│   ├── deploy.sh              # Script de despliegue AWS
+│   ├── README.md              # Documentación de IaC
+│   ├── spam_filter_infrastructure.yaml  # CloudFormation
+│   └── update_lambda.sh       # Actualización de código Lambda
+├── README.md                   # Documentación principal
+├── requirements.txt            # Dependencias Python
+└── TASKS.md                   # Plan de implementación
+```
+
+### Estado Actual
+- ✅ **Agente Anti-Spam**: Implementado con CrewAI + AWS Lambda
+- ✅ **Infraestructura AWS**: CloudFormation + S3 + API Gateway
+- ✅ **Esquema de Datos**: CSV con DNI argentino como clave
+- 🔄 **Próximos Agentes**: Sentimiento, Oportunidades, Coordinador
+
 ## 🏗️ Arquitectura del Sistema
 
 ```
@@ -112,8 +137,8 @@ Este proyecto desarrolla un **hub omnicanal** en AWS que centraliza el contexto 
 - **Coordinación**: AWS EventBridge
 
 ### Agentes Especializados (CrewAI)
+- **Agente Anti-Spam**: ✅ Python + AWS Lambda + S3 (IMPLEMENTADO)
 - **Agente Ingesta**: Python + AWS Lambda para procesamiento
-- **Agente Anti-Spam**: FastAPI + AWS SageMaker
 - **Agente Sentimiento**: AWS Bedrock (Claude/Titan)
 - **Agente Oportunidades**: Python + AWS SageMaker
 - **Agente Coordinador**: AWS Lambda + Step Functions
