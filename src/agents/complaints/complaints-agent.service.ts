@@ -65,12 +65,15 @@ export class ComplaintsAgentService implements BaseAgent {
     try {
       const command = new GetObjectCommand({
         Bucket: this.bucketName,
-        Key: `complaints/${clientId}/complaints.json`
+        Key: 'complaints/clients-complaints.json'
       });
       
       const response = await this.s3Client.send(command);
       const data = await response.Body?.transformToString();
-      return JSON.parse(data || '[]');
+      const allComplaints = JSON.parse(data || '[]');
+      
+      // Filtrar reclamos por DNI del cliente
+      return allComplaints.filter((complaint: any) => complaint.dni.toString() === clientId);
     } catch (error) {
       console.error('Error loading S3 complaints data:', error);
       return [];
