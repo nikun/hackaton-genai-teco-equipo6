@@ -86,29 +86,56 @@ Los datos de prueba están en `mocks/complaints/clients-complaints.json` con la 
 }
 ```
 
-### Configuración S3 (Producción)
+### Configuración AWS Bedrock (Producción)
 
-Para usar datos reales de S3:
+Para usar Bedrock necesitas:
 
-1. Configurar credenciales AWS válidas
-2. Crear bucket S3 con estructura:
+**1. Habilitar modelos en AWS Console:**
+- Ir a AWS Bedrock Console
+- Seleccionar "Model access" en el menú lateral
+- Solicitar acceso a "Claude 3 Sonnet" de Anthropic
+- Esperar aprobación (puede tomar unos minutos)
+
+**2. Configurar credenciales AWS:**
+```bash
+# Opción 1: AWS CLI
+aws configure
+
+# Opción 2: Variables de entorno
+export AWS_ACCESS_KEY_ID=tu_access_key
+export AWS_SECRET_ACCESS_KEY=tu_secret_key
+export AWS_REGION=us-east-1
+```
+
+**3. Configurar S3:**
+- Crear bucket S3 con estructura:
    ```
    s3://bucket-name/
    └── complaints/
-       ├── {clientId}/
-       │   └── complaints.json
+       └── clients-complaints.json
    ```
-3. Cambiar `USE_MOCK_DATA=false` en `.env`
+
+**4. Activar modo producción:**
+```bash
+# En .env
+USE_MOCK_DATA=false
+AWS_REGION=us-east-1
+S3_BUCKET_NAME=tu-bucket-name
+```
 
 ### Análisis del Agente
 
-El agente de reclamos analiza:
+**Modo Mock (`USE_MOCK_DATA=true`):**
+- Análisis local simplificado
+- Sin costos AWS
+- Ideal para desarrollo
+
+**Modo Bedrock (`USE_MOCK_DATA=false`):**
+- Análisis con IA de Amazon Bedrock
+- Requiere configuración AWS
+- Análisis más sofisticado
+
+**Métricas analizadas:**
 - **Sentimiento**: positive/neutral/negative
 - **Permeabilidad**: 0-100 (probabilidad de aceptar comunicaciones)
 - **Insights**: Métricas clave del cliente
-
-Factores que afectan la permeabilidad:
-- Satisfacción promedio < 2: Permeabilidad baja (20%)
-- Satisfacción promedio > 4: Permeabilidad alta (80%)
-- Reclamos críticos: Reduce permeabilidad (-30%)
-- Reclamos abiertos: Reduce permeabilidad (-20%)

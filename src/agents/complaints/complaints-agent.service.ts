@@ -81,12 +81,21 @@ export class ComplaintsAgentService implements BaseAgent {
   }
 
   private async analyzeComplaints(complaintsData: any[], clientId: string): Promise<string> {
-    // Análisis simplificado para demo (sin Bedrock por ahora)
+    const useMockData = this.configService.get('USE_MOCK_DATA', 'true') === 'true';
+    
+    if (useMockData) {
+      return this.analyzeMockComplaints(complaintsData, clientId);
+    } else {
+      return this.analyzeBedrockComplaints(complaintsData, clientId);
+    }
+  }
+
+  private async analyzeMockComplaints(complaintsData: any[], clientId: string): Promise<string> {
     if (complaintsData.length === 0) {
       return JSON.stringify({
         clientId,
         sentiment: 'neutral',
-        permeability: 85, // Alta permeabilidad para clientes nuevos
+        permeability: 85,
         insights: [
           'Cliente sin historial de reclamos',
           'Perfil: Cliente nuevo o sin incidencias',
@@ -96,7 +105,6 @@ export class ComplaintsAgentService implements BaseAgent {
       });
     }
 
-    // Calcular métricas basadas en los datos
     const avgSatisfaction = complaintsData.reduce((sum, c) => sum + c.satisfaccion_resolucion, 0) / complaintsData.length;
     const criticalComplaints = complaintsData.filter(c => c.prioridad === 'Crítica').length;
     const openComplaints = complaintsData.filter(c => ['Abierto', 'En Proceso', 'Escalado'].includes(c.estado_reclamo)).length;
@@ -105,7 +113,6 @@ export class ComplaintsAgentService implements BaseAgent {
     let permeability = 50;
     const insights = [];
 
-    // Determinar sentimiento
     if (avgSatisfaction <= 2) {
       sentiment = 'negative';
       permeability = 20;
@@ -114,18 +121,13 @@ export class ComplaintsAgentService implements BaseAgent {
       sentiment = 'positive';
       permeability = 80;
       insights.push('Cliente satisfecho con las resoluciones');
-    } else {
-      sentiment = 'neutral';
-      permeability = 50;
     }
 
-    // Ajustar permeabilidad por reclamos críticos
     if (criticalComplaints > 2) {
       permeability = Math.max(10, permeability - 30);
       insights.push(`${criticalComplaints} reclamos críticos registrados`);
     }
 
-    // Ajustar por reclamos abiertos
     if (openComplaints > 0) {
       permeability = Math.max(10, permeability - 20);
       insights.push(`${openComplaints} reclamos pendientes de resolución`);
@@ -133,23 +135,93 @@ export class ComplaintsAgentService implements BaseAgent {
 
     insights.push(`Total de reclamos: ${complaintsData.length}`);
     insights.push(`Satisfacción promedio: ${avgSatisfaction.toFixed(1)}/5`);
-    
-    // Agregar recomendación basada en permeabilidad
-    if (permeability >= 70) {
-      insights.push('Recomendación: Cliente apto para comunicaciones promocionales');
-    } else if (permeability >= 40) {
-      insights.push('Recomendación: Comunicaciones moderadas, evitar spam');
-    } else {
-      insights.push('Recomendación: Solo comunicaciones esenciales');
-    }
 
-    return JSON.stringify({ 
-      clientId,
-      sentiment, 
-      permeability, 
-      insights,
-      timestamp: new Date().toISOString()
-    });
+    return JSON.stringify({ clientId, sentiment, permeability, insights, timestamp: new Date().toISOString() });
+  }
+
+  private async analyzeBedrockComplaints(complaintsData: any[], clientId: string): Promise<string> {
+    const prompt = `Analiza los siguientes reclamos del cliente y determina:
+1. Sentimiento general (positive/neutral/negative)
+2. Nivel de permeabilidad a comunicaciones (0-100)
+3. Insights clave
+
+Datos: ${JSON.stringify(complaintsData)}
+
+Responde en formato JSON con: sentiment, permeability, insights`;
+
+    try {
+      const modelId = this.configService.get('BEDROCK_MODEL_ID');
+      const requestBody = this.buildRequestBody(modelId, prompt);
+      
+      const command = new InvokeModelCommand({
+        modelId,
+        body: JSON.stringify(requestBody)
+      });
+
+      const response = await this.bedrockClient.send(command);
+      const responseBody = JSON.parse(new TextDecoder().decode(response.body));
+      const analysisText = this.extractTextFromResponse(modelId, responseBody);
+      const analysis = JSON.parse(analysisText);
+      
+      return JSON.stringify({
+        clientId,
+        sentiment: analysis.sentiment,
+        permeability: analysis.permeability,
+        insights: analysis.insights,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Error with Bedrock analysis:', error);
+      return JSON.stringify({
+        clientId,
+        sentiment: 'neutral',
+        permeability: 50,
+        insights: ['Error en análisis con Bedrock'],
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  private buildRequestBody(modelId: string, prompt: string): any {
+    if (modelId.includes('anthropic.claude')) {
+      return {
+        anthropic_version: "bedrock-2023-05-31",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      };
+    } else if (modelId.includes('amazon.titan')) {
+      return {
+        inputText: prompt,
+        textGenerationConfig: {
+          maxTokenCount: 1000,
+          temperature: 0.7
+        }
+      };
+    } else if (modelId.includes('ai21.j2')) {
+      return {
+        prompt,
+        maxTokens: 1000,
+        temperature: 0.7
+      };
+    }
+    // Default para Claude
+    return {
+      anthropic_version: "bedrock-2023-05-31",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    };
+  }
+
+  private extractTextFromResponse(modelId: string, responseBody: any): string {
+    if (modelId.includes('anthropic.claude')) {
+      return responseBody.content[0].text;
+    } else if (modelId.includes('amazon.titan')) {
+      return responseBody.results[0].outputText;
+    } else if (modelId.includes('ai21.j2')) {
+      return responseBody.completions[0].data.text;
+    }
+    // Default para Claude
+    return responseBody.content[0].text;
   }
 
   private generateResponse(analysis: string): AgentResponse {
